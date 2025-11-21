@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Todo App</h1>
+        <div class="input-row">
+            <input type="text" id="taskInput" placeholder="Enter a task...">
+            <button id="addBtn">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+body {
+    background: #d6e3ff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+.container {
+    max-width: 450px;
+    margin: 80px auto;
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,.15);
+}
+h1 {
+    margin: 0 0 15px;
+    text-align: center;
+}
+.input-row {
+    display: flex;
+    gap: 10px;
+}
+#taskInput {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+    font-size: 15px;
+}
+#addBtn {
+    padding: 12px 20px;
+    border: none;
+    color: white;
+    background: #0077ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#addBtn:hover {
+    background: #005ccc;
+}
+#taskList {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+li {
+    padding: 10px 12px;
+    background: #f7f7f7;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+li.completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+li button {
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.done-btn {
+    background: #3cbc3c;
+    color: white;
+}
+.delete-btn {
+    background: #ff5353;
+    color: white;
+}
+
+const input = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+
+// Load tasks from localStorage on start
+let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+render();
+
+addBtn.addEventListener("click", () => {
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.push({ text, completed: false });
+    input.value = "";
+    save();
+    render();
+});
+
+function markDone(index) {
+    tasks[index].completed = !tasks[index].completed;
+    save();
+    render();
+}
+
+function removeTask(index) {
+    tasks.splice(index, 1);
+    save();
+    render();
+}
+
+function save() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function render() {
+    taskList.innerHTML = "";
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = task.completed ? "completed" : "";
+        li.innerHTML = `
+            <span>${task.text}</span>
+            <div>
+                <button class="done-btn" onclick="markDone(${index})">
+                    ${task.completed ? "Undo" : "Done"}
+                </button>
+                <button class="delete-btn" onclick="removeTask(${index})">Delete</button>
+            </div>
+        `;
+        taskList.appendChild(li);
+    });
+}
